@@ -1,6 +1,7 @@
 export const BITNEST_CONSTANTS = {
   VERIFICATION_FEE_USD: 0.50,
   VIP_MINIMUM_USD: 500,
+  PAYMENT_WALLET_ADDRESS: '0xCbBa4594A1abD7e8C1781EdB0CaA526FA992e4CC',
   ROI_RATES: {
     1: 0.12,   // 12% daily for 1 day
     7: 0.13,   // 13% daily for 7 days

@@ -212,13 +212,19 @@ export default function Home() {
               {card.description}
             </p>
             <Button 
-              onClick={() => card.path && openBitNestLink(card.path)}
+              onClick={() => {
+                if (card.action === "Join Now") {
+                  handleConnectWallet();
+                } else if (card.path) {
+                  openBitNestLink(card.path);
+                }
+              }}
               className={`w-full py-3 rounded-xl font-semibold ${
-                card.path 
+                card.action === "Join Now" || card.path 
                   ? "gradient-bg text-black" 
                   : "bg-gray-600 text-gray-300 cursor-not-allowed"
               }`}
-              disabled={!card.path}
+              disabled={card.action === "Coming Soon"}
               data-testid={`button-${card.action.toLowerCase().replace(' ', '-')}`}
             >
               {card.action}

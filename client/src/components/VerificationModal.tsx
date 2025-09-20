@@ -18,7 +18,7 @@ export default function VerificationModal({ onClose }: Props) {
   const { data: bnbPriceData } = useBnbPrice();
   const { user, verifyWallet } = useWallet();
 
-  const bnbPrice = bnbPriceData?.price || 300;
+  const bnbPrice = (bnbPriceData as any)?.price || 300;
   const verificationFeeUSD = BITNEST_CONSTANTS.VERIFICATION_FEE_USD;
   const bnbAmount = (verificationFeeUSD / bnbPrice).toFixed(6);
 
@@ -75,6 +75,12 @@ export default function VerificationModal({ onClose }: Props) {
             <div className="flex justify-between items-center text-sm">
               <span className="text-gray-500">BNB Price:</span>
               <span className="text-gray-500">${bnbPrice.toFixed(2)}</span>
+            </div>
+            <div className="border-t border-gray-600 pt-3 mt-3">
+              <div className="text-sm text-gray-400 mb-2">Payment Address:</div>
+              <div className="bg-bitnest-dark-800 rounded p-2 text-xs font-mono break-all text-center">
+                {BITNEST_CONSTANTS.PAYMENT_WALLET_ADDRESS}
+              </div>
             </div>
           </div>
 
