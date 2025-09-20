@@ -95,9 +95,10 @@
   }
   
   .wave-bg {
-    background: linear-gradient(45deg, rgba(79, 225, 23, 0.1), rgba(21, 227, 196, 0.1));
+    background: var(--bitnest-dark-800);
     position: relative;
     overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.05);
   }
   
   .wave-bg::before {
@@ -107,8 +108,8 @@
     left: -100%;
     width: 200%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-    animation: wave 4s linear infinite;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+    animation: wave 6s linear infinite;
   }
   
   .triangle-pattern {
