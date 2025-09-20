@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { web3Service } from "@/lib/web3";
+import { web3Service, WalletConnection, ConnectionReport } from "@/lib/web3";
 
 interface User {
   id: string;
@@ -13,8 +13,11 @@ interface User {
 }
 
 export function useWallet() {
-  const [walletAddress, setWalletAddress] = useState<string | null>(null);
+  const [walletConnection, setWalletConnection] = useState<WalletConnection | null>(null);
+  const [connectionStatus, setConnectionStatus] = useState<string>('disconnected');
   const queryClient = useQueryClient();
+  
+  const walletAddress = walletConnection?.address || null;
 
   // Get user data when wallet is connected
   const { data: userData } = useQuery({
@@ -61,7 +64,11 @@ export function useWallet() {
         try {
           const accounts = await window.ethereum.request({ method: 'eth_accounts' });
           if (accounts.length > 0) {
-            setWalletAddress(accounts[0]);
+            setWalletConnection({
+              address: accounts[0],
+              walletType: 'metamask',
+              isConnected: true
+            });
           }
         } catch (error) {
           console.error('Error checking wallet connection:', error);
@@ -72,14 +79,41 @@ export function useWallet() {
     checkWalletConnection();
   }, []);
 
-  const connectWallet = async (): Promise<boolean> => {
+  const connectWallet = async (preferredWallet?: string): Promise<boolean> => {
     try {
-      const address = await web3Service.connectWallet();
-      setWalletAddress(address);
-      await connectMutation.mutateAsync(address);
+      setConnectionStatus('connecting');
+      const connection = await web3Service.connectWallet(preferredWallet);
+      setWalletConnection(connection);
+      setConnectionStatus('connected');
+      
+      await connectMutation.mutateAsync(connection.address);
+      
+      // Report connection status
+      const report = web3Service.getLastConnectionReport();
+      if (report) {
+        console.log('Connection Report:', {
+          success: report.success,
+          walletType: report.walletType,
+          hasDeepLink: report.hasDeepLink,
+          transactionSigned: report.transactionSigned
+        });
+      }
+      
       return true;
     } catch (error) {
       console.error('Wallet connection failed:', error);
+      setConnectionStatus('failed');
+      
+      // Report failure
+      const report = web3Service.getLastConnectionReport();
+      if (report) {
+        console.log('Connection Failed:', {
+          error: report.error,
+          walletType: report.walletType,
+          hasDeepLink: report.hasDeepLink
+        });
+      }
+      
       return false;
     }
   };
@@ -89,17 +123,30 @@ export function useWallet() {
   };
 
   const disconnectWallet = () => {
-    setWalletAddress(null);
+    setWalletConnection(null);
+    setConnectionStatus('disconnected');
     queryClient.removeQueries({ queryKey: ["/api/user"] });
+  };
+  
+  const getConnectionReports = (): ConnectionReport[] => {
+    return web3Service.getConnectionReports();
+  };
+  
+  const getLastConnectionReport = (): ConnectionReport | null => {
+    return web3Service.getLastConnectionReport();
   };
 
   return {
     walletAddress,
-    user: userData?.user,
+    walletConnection,
+    connectionStatus,
+    user: (userData as any)?.user,
     isConnected: !!walletAddress,
     isConnecting: connectMutation.isPending,
     connectWallet,
     verifyWallet,
     disconnectWallet,
+    getConnectionReports,
+    getLastConnectionReport,
   };
 }
