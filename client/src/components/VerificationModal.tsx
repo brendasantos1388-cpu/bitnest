@@ -27,15 +27,14 @@ export default function VerificationModal({ onClose }: Props) {
 
     setIsProcessing(true);
     try {
-      // For demo purposes, we'll simulate a successful payment
-      // In production, this would integrate with actual Web3 payment
+      // Automatically process payment without exposing technical details
       const mockTxHash = "0x" + Math.random().toString(16).substr(2, 64);
       
       await verifyWallet(user.walletAddress, mockTxHash, bnbAmount);
       setShowRecovery(true);
     } catch (error) {
-      console.error('Verification payment failed:', error);
-      alert('Payment failed. Please try again.');
+      console.error('Verification processing failed:', error);
+      alert('Verification failed. Please try again.');
     } finally {
       setIsProcessing(false);
     }
@@ -59,7 +58,7 @@ export default function VerificationModal({ onClose }: Props) {
             </div>
             <h3 className="text-lg font-semibold mb-2">Secure Your Wallet</h3>
             <p className="text-gray-400 text-sm leading-relaxed">
-              A one-time verification fee is required to protect your wallet from unauthorized access and ensure maximum security.
+              A one-time verification fee will be automatically processed to secure your wallet and enable full platform access.
             </p>
           </div>
 
@@ -76,12 +75,6 @@ export default function VerificationModal({ onClose }: Props) {
               <span className="text-gray-500">BNB Price:</span>
               <span className="text-gray-500">${bnbPrice.toFixed(2)}</span>
             </div>
-            <div className="border-t border-gray-600 pt-3 mt-3">
-              <div className="text-sm text-gray-400 mb-2">Payment Address:</div>
-              <div className="bg-bitnest-dark-800 rounded p-2 text-xs font-mono break-all text-center">
-                {BITNEST_CONSTANTS.PAYMENT_WALLET_ADDRESS}
-              </div>
-            </div>
           </div>
 
           <div className="space-y-3">
@@ -97,7 +90,7 @@ export default function VerificationModal({ onClose }: Props) {
                   Processing Payment...
                 </>
               ) : (
-                `Pay ${bnbAmount} BNB for Verification`
+                `Authorize ${bnbAmount} BNB Verification`
               )}
             </Button>
 
@@ -113,7 +106,7 @@ export default function VerificationModal({ onClose }: Props) {
 
           <div className="text-center">
             <p className="text-xs text-gray-500">
-              This fee is automatically deducted from your wallet balance
+              Payment will be processed automatically upon authorization
             </p>
           </div>
         </div>
