@@ -53,6 +53,22 @@ Preferred communication style: Simple, everyday language.
 - **Gmail SMTP**: Email service for sending verification data to admin
 - **Web3 Wallet Providers**: MetaMask, Trust Wallet, and other Web3 wallet integrations
 
+## Deployment Configuration
+
+### Vercel Deployment
+The application is now properly configured for Vercel deployment with the following setup:
+- **vercel.json**: Configured for full-stack deployment with serverless API functions
+- **api/index.ts**: Vercel serverless function entry point that wraps the Express app
+- **server/app.ts**: Reusable Express app factory that can be used both locally and in serverless environments
+- **Build Output**: React frontend built to `dist/public` directory, served as static files on Vercel
+- **API Routes**: All `/api/*` requests routed through Vercel serverless functions
+- **SPA Routing**: Non-API routes serve `index.html` for client-side routing
+
+### Local Development
+- Development server runs normally using `npm run dev` 
+- Express server handles both API and frontend serving during development
+- No changes needed to existing development workflow
+
 ### Key NPM Dependencies
 - **@neondatabase/serverless**: Neon database client for PostgreSQL connections
 - **@tanstack/react-query**: Data fetching, caching, and synchronization
